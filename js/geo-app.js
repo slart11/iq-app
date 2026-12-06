@@ -19,8 +19,11 @@ import {
 
 const districtQuiz = document.body.dataset.quiz === "bydeler";
 const place = districtQuiz ? "Trondheim" : "Trøndelag";
-const historyKey = districtQuiz ? "trondheim-bydelsquiz-history" : STORAGE_KEYS.GEO_HISTORY;
-const GEOJSON_URL = districtQuiz ? "./data/trondheim-bydeler.geojson?v=2" : "./data/trondelag-kommuner.geojson";
+const levelSelect = document.getElementById("district-level");
+function historyKey() {
+  return districtQuiz ? `trondheim-bydelsquiz-history-${levelSelect.value}` : STORAGE_KEYS.GEO_HISTORY;
+}
+const GEOJSON_URL = districtQuiz ? "./data/trondheim-bydeler.geojson?v=3" : "./data/trondelag-kommuner.geojson";
 const FETCH_TIMEOUT_MS = 12000;
 const GIVE_UP_CONFIRM_MS = 3500;
 const CORRECT_DELAY_MS = 900;
@@ -223,7 +226,7 @@ function updateHeaderUI() {
 }
 
 function loadSanitizedHistory() {
-  const raw = loadJson(historyKey, []);
+  const raw = loadJson(historyKey(), []);
   return sanitizeGeoHistory(raw);
 }
 
@@ -243,7 +246,7 @@ function finalizeQuiz() {
         date: new Date().toISOString()
       }
     ].slice(-20);
-    saveJson(historyKey, history);
+    saveJson(historyKey(), history);
     historySavedForRound = true;
   }
 
@@ -543,7 +546,8 @@ function startNewGame() {
   unbindAllTooltips();
   let candidates = municipalities;
   if (districtQuiz) {
-    candidates = selectDistrictsForMap(municipalities);
+    levelSelect.disabled = false;
+    candidates = selectDistrictsForMap(municipalities.filter((area) => area.level === levelSelect.value));
     const visible = new Set(candidates.map((area) => area.id));
     for (const [id, layers] of layersById) {
       for (const layer of layers) {
@@ -647,7 +651,7 @@ async function initMapAndQuiz() {
       name: rawName || info.displayName,
       displayName: info.displayName,
       region: info.region,
-      ...(districtQuiz && { overlaps: feature.properties.overlaps }),
+      ...(districtQuiz && { overlaps: feature.properties.overlaps, level: feature.properties.level }),
       fact: info.fact
     });
   }
@@ -745,6 +749,7 @@ async function initMapAndQuiz() {
 }
 
 function bindEvents() {
+  levelSelect?.addEventListener("change", startNewGame);
   dom.btnHint.addEventListener("click", handleHintClick);
   dom.btnGiveUp.addEventListener("click", handleGiveUpClick);
   dom.btnRestart.addEventListener("click", startNewGame);
