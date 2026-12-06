@@ -139,6 +139,7 @@ function bindMunicipalityTooltip(id, { open = false } = {}) {
   if (!info || !layers || layers.length === 0) return;
 
   for (const lyr of layers) {
+    if (districtQuiz && open) lyr.bringToFront();
     if (!lyr.getTooltip()) {
       lyr.bindTooltip(info.displayName, {
         sticky: true,
@@ -656,7 +657,7 @@ async function initMapAndQuiz() {
 
   map.attributionControl.setPrefix(false);
   map.attributionControl.addAttribution(
-    districtQuiz ? "Bydelsdata: Ø. Skogvoll (Scribble Maps)" :
+    districtQuiz ? "Kartgrunnlag: Ø. Skogvoll (Scribble Maps)" :
     'Kartdata: <a href="https://www.kartverket.no/" target="_blank" rel="noopener noreferrer">Kartverket</a> · CC BY 4.0'
   );
 
@@ -677,7 +678,21 @@ async function initMapAndQuiz() {
         }
         layersById.get(id).push(lyr);
 
-        lyr.on("click", () => {
+        lyr.on("click", (event) => {
+          const target = quizState && getCurrentTarget(quizState);
+          if (districtQuiz && target && target.id !== id) {
+            // Test the target's visible SVG fill even when another area covers it.
+            const point = new DOMPoint(event.originalEvent.clientX, event.originalEvent.clientY);
+            const hitTarget = layersById.get(target.id)?.some((layer) => {
+              const path = layer.getElement();
+              const matrix = path?.getScreenCTM();
+              return matrix && path.isPointInFill(point.matrixTransform(matrix.inverse()));
+            });
+            if (hitTarget) {
+              handleMunicipalityClick(target.id);
+              return;
+            }
+          }
           handleMunicipalityClick(id);
         });
 

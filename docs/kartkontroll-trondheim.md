@@ -2,6 +2,10 @@
 
 Kontrollert 6. desember 2026. Quizkartet er kreditert Ø. Skogvoll (Scribble Maps). Kommunens bydelskart viser fire bydeler. Tabellen sammenligner quizens mer detaljerte områder med registrerte navnepunkter og kommunens levekårssoner.
 
+## Endringer etter kontrollen
+
+Spillet heter nå «Strøk og steder i Trondheim» og trekker 15 av 140 områder. Østmarka har fått rettet skrivemåten. Mini-Lade, MiniTiller og Hoeggen g.k. er tatt ut i påvente av bedre dokumentasjon. Alle tolv ugyldige geometrier er reparert. Ved overlapp gir et klikk innenfor det etterspurte området poeng selv om et annet område ligger over. Grensene for strøk er omtrentlige. Tabellen nedenfor dokumenterer de opprinnelige 143 områdene før retting.
+
 ## Slik leser du tabellen
 
 For hvert navn ble Kartverkets stedsnavnregister søkt med kommunenummer 5001. Alle skrivemåter for aktive steder med nøyaktig navnetreff ble vurdert uten hensyn til store og små bokstaver. «Inni» betyr at minst ett representasjonspunkt ligger i eller på quizpolygonet. Objekttypen viser om treffet gjelder for eksempel et boligfelt, en eiendom eller en vei. «Utenfor» viser korteste omtrentlige avstand fra et navnepunkt til polygonet i meter. «Uten treff» gjelder denne skrivemåten. Et treff alene dokumenterer ingen strøksgrense.
