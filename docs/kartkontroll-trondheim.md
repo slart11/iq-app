@@ -4,7 +4,7 @@ Kontrollert 6. desember 2026. Quizkartet er kreditert Ø. Skogvoll (Scribble Map
 
 ## Endringer etter kontrollen
 
-Spillet heter nå «Strøk og steder i Trondheim» og trekker 15 av 140 områder. Østmarka har fått rettet skrivemåten. Mini-Lade, MiniTiller og Hoeggen g.k. er tatt ut i påvente av bedre dokumentasjon. Alle tolv ugyldige geometrier er reparert. Ved overlapp gir et klikk innenfor det etterspurte området poeng selv om et annet område ligger over. Grensene for strøk er omtrentlige. Tabellen nedenfor dokumenterer de opprinnelige 143 områdene før retting.
+Spillet heter nå «Strøk og steder i Trondheim» og trekker 15 av 140 områder. Østmarka har fått rettet skrivemåten. Mini-Lade, MiniTiller og Hoeggen g.k. er tatt ut i påvente av bedre dokumentasjon. Alle tolv ugyldige geometrier er reparert. Ved rundestart trekkes et kartutvalg der ingen områder har overlappende indre flater. De 15 spørsmålene trekkes fra dette utvalget. Felles grenselinjer er tillatt. Feltet «overlaps» i hvert kartobjekt angir hvilke andre områder det deler areal med, og må beregnes på nytt hvis grensene endres. Grensene for strøk er omtrentlige. Tabellen nedenfor dokumenterer de opprinnelige 143 områdene før retting.
 
 ## Slik leser du tabellen
 

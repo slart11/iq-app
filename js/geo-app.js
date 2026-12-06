@@ -2,6 +2,7 @@ import { getKommuneInfo } from "./geo-data.js";
 import {
   MAX_ATTEMPTS,
   createQuizState,
+  selectDistrictsForMap,
   getCurrentTarget,
   submitGuess,
   useHint,
@@ -19,7 +20,7 @@ import {
 const districtQuiz = document.body.dataset.quiz === "bydeler";
 const place = districtQuiz ? "Trondheim" : "Trøndelag";
 const historyKey = districtQuiz ? "trondheim-bydelsquiz-history" : STORAGE_KEYS.GEO_HISTORY;
-const GEOJSON_URL = districtQuiz ? "./data/trondheim-bydeler.geojson" : "./data/trondelag-kommuner.geojson";
+const GEOJSON_URL = districtQuiz ? "./data/trondheim-bydeler.geojson?v=2" : "./data/trondelag-kommuner.geojson";
 const FETCH_TIMEOUT_MS = 12000;
 const GIVE_UP_CONFIRM_MS = 3500;
 const CORRECT_DELAY_MS = 900;
@@ -540,7 +541,18 @@ function startNewGame() {
   dom.btnShowSummary.hidden = true;
 
   unbindAllTooltips();
-  quizState = createQuizState(municipalities, { limit: districtQuiz ? 15 : undefined });
+  let candidates = municipalities;
+  if (districtQuiz) {
+    candidates = selectDistrictsForMap(municipalities);
+    const visible = new Set(candidates.map((area) => area.id));
+    for (const [id, layers] of layersById) {
+      for (const layer of layers) {
+        if (visible.has(id)) geoLayer.addLayer(layer);
+        else geoLayer.removeLayer(layer);
+      }
+    }
+  }
+  quizState = createQuizState(candidates, { limit: districtQuiz ? 15 : undefined });
   refreshAllLayerStyles();
 
   const first = getCurrentTarget(quizState);
@@ -635,6 +647,7 @@ async function initMapAndQuiz() {
       name: rawName || info.displayName,
       displayName: info.displayName,
       region: info.region,
+      ...(districtQuiz && { overlaps: feature.properties.overlaps }),
       fact: info.fact
     });
   }
@@ -678,23 +691,7 @@ async function initMapAndQuiz() {
         }
         layersById.get(id).push(lyr);
 
-        lyr.on("click", (event) => {
-          const target = quizState && getCurrentTarget(quizState);
-          if (districtQuiz && target && target.id !== id) {
-            // Test the target's visible SVG fill even when another area covers it.
-            const point = new DOMPoint(event.originalEvent.clientX, event.originalEvent.clientY);
-            const hitTarget = layersById.get(target.id)?.some((layer) => {
-              const path = layer.getElement();
-              const matrix = path?.getScreenCTM();
-              return matrix && path.isPointInFill(point.matrixTransform(matrix.inverse()));
-            });
-            if (hitTarget) {
-              handleMunicipalityClick(target.id);
-              return;
-            }
-          }
-          handleMunicipalityClick(id);
-        });
+        lyr.on("click", () => handleMunicipalityClick(id));
 
         lyr.on("mouseover", () => {
           if (!quizState || quizState.done || isTransitioning) return;

@@ -23,6 +23,17 @@ function shuffle(items, rng) {
   return copy;
 }
 
+export function selectDistrictsForMap(districts, rng = Math.random) {
+  const excluded = new Set();
+  const visible = [];
+  for (const district of shuffle(districts, rng)) {
+    if (excluded.has(district.id)) continue;
+    visible.push(district);
+    for (const neighbor of district.overlaps) excluded.add(neighbor);
+  }
+  return visible;
+}
+
 /**
  * Creates an initial quiz state for a list of municipalities.
  * @param {Array<{ id: string, name: string, displayName: string, region: string, fact: string }>} municipalities
