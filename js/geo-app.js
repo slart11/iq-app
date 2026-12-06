@@ -16,7 +16,10 @@ import {
   sanitizeGeoHistory
 } from "./storage.js";
 
-const GEOJSON_URL = "./data/trondelag-kommuner.geojson";
+const districtQuiz = document.body.dataset.quiz === "bydeler";
+const place = districtQuiz ? "Trondheim" : "Trøndelag";
+const historyKey = districtQuiz ? "trondheim-bydelsquiz-history" : STORAGE_KEYS.GEO_HISTORY;
+const GEOJSON_URL = districtQuiz ? "./data/trondheim-bydeler.geojson" : "./data/trondelag-kommuner.geojson";
 const FETCH_TIMEOUT_MS = 12000;
 const GIVE_UP_CONFIRM_MS = 3500;
 const CORRECT_DELAY_MS = 900;
@@ -77,7 +80,8 @@ let giveUpArmed = false;
 let giveUpTimer = null;
 let historySavedForRound = false;
 
-function extractKommuneId(props) {
+function extractAreaId(props) {
+  if (districtQuiz) return props?.name || "";
   return String(props?.kommunenummer || props?.knr || props?.KOMMUNENR || "").trim();
 }
 
@@ -217,7 +221,7 @@ function updateHeaderUI() {
 }
 
 function loadSanitizedHistory() {
-  const raw = loadJson(STORAGE_KEYS.GEO_HISTORY, []);
+  const raw = loadJson(historyKey, []);
   return sanitizeGeoHistory(raw);
 }
 
@@ -237,14 +241,14 @@ function finalizeQuiz() {
         date: new Date().toISOString()
       }
     ].slice(-20);
-    saveJson(STORAGE_KEYS.GEO_HISTORY, history);
+    saveJson(historyKey, history);
     historySavedForRound = true;
   }
 
   setFeedback(
     quizState.gaveUp
       ? `Du ga opp med ${quizState.score} av ${quizState.total} riktige.`
-      : `Ferdig! Du klarte ${quizState.score} av ${quizState.total} kommuner.`,
+      : `Ferdig! Du klarte ${quizState.score} av ${quizState.total} ${districtQuiz ? "områder" : "kommuner"}.`,
     quizState.gaveUp ? "idle" : "correct"
   );
 
@@ -360,7 +364,7 @@ function renderSummary(history) {
 
     const hTitle = document.createElement("h3");
     hTitle.className = "summary-section-title";
-    hTitle.textContent = "Vanskeligste kommune";
+    hTitle.textContent = districtQuiz ? "Vanskeligste område" : "Vanskeligste kommune";
 
     const hName = document.createElement("p");
     hName.className = "summary-hardest-name";
@@ -376,7 +380,8 @@ function renderSummary(history) {
     factLead.textContent = "Visste du at: ";
     hFact.append(factLead, hardest.fact);
 
-    card.append(hTitle, hName, hMeta, hFact);
+    card.append(hTitle, hName, hMeta);
+    if (hardest.fact) card.append(hFact);
     dom.summaryContent.appendChild(card);
   }
 
@@ -443,7 +448,7 @@ function handleMunicipalityClick(clickedId) {
   }
 
   if (result.outcome === "wrong") {
-    const clickedName = clickedInfo ? clickedInfo.displayName : "den kommunen";
+    const clickedName = clickedInfo ? clickedInfo.displayName : "et annet område";
     setFeedback(
       `Feil – det var ${clickedName}. ${result.attemptsLeft} forsøk igjen for ${targetBefore.displayName}.`,
       "wrong"
@@ -486,7 +491,7 @@ function handleHintClick() {
   const result = useHint(quizState);
   if (!result) return;
   quizState = result.state;
-  setFeedback(`Hint: Ligger i ${result.hint.region}.`, "hint");
+  setFeedback(`Hint: Ligger ${districtQuiz ? "" : "i "}${result.hint.region}.`, "hint");
   updateHeaderUI();
 }
 
@@ -534,7 +539,7 @@ function startNewGame() {
   dom.btnShowSummary.hidden = true;
 
   unbindAllTooltips();
-  quizState = createQuizState(municipalities);
+  quizState = createQuizState(municipalities, { limit: districtQuiz ? 15 : undefined });
   refreshAllLayerStyles();
 
   const first = getCurrentTarget(quizState);
@@ -590,7 +595,7 @@ function teardownMap() {
 async function initMapAndQuiz() {
   dom.errorOverlay.hidden = true;
   dom.loadingOverlay.hidden = false;
-  setFeedback("Laster kartdata for Trøndelag …", "idle");
+  setFeedback(`Laster kartdata for ${place} …`, "idle");
 
   if (!window.L) {
     showError("Kunne ikke laste kartbiblioteket Leaflet. Sjekk tilkoblingen og prøv igjen.");
@@ -605,23 +610,25 @@ async function initMapAndQuiz() {
     showError(
       isAbort
         ? "Lastingen av kartdata tok for lang tid. Prøv igjen."
-        : "Kunne ikke laste kommunedata for Trøndelag. Prøv igjen."
+        : `Kunne ikke laste kartdata for ${place}. Prøv igjen.`
     );
     return;
   }
 
-  const trondelagFeatures = geo.features.filter((f) => extractKommuneId(f.properties).startsWith("50"));
-  if (trondelagFeatures.length === 0) {
-    showError("Fant ingen Trøndelag-kommuner i kartdataene.");
+  const features = districtQuiz ? geo.features : geo.features.filter((f) => extractAreaId(f.properties).startsWith("50"));
+  if (features.length === 0) {
+    showError("Fant ingen områder i kartdataene.");
     return;
   }
 
   municipalitiesById.clear();
-  for (const feature of trondelagFeatures) {
-    const id = extractKommuneId(feature.properties);
+  for (const feature of features) {
+    const id = extractAreaId(feature.properties);
     const rawName = extractRawName(feature.properties);
     if (!id || municipalitiesById.has(id)) continue;
-    const info = getKommuneInfo(id, rawName);
+    const info = districtQuiz
+      ? { displayName: rawName, region: feature.properties.region, fact: "" }
+      : getKommuneInfo(id, rawName);
     municipalitiesById.set(id, {
       id,
       name: rawName || info.displayName,
@@ -649,6 +656,7 @@ async function initMapAndQuiz() {
 
   map.attributionControl.setPrefix(false);
   map.attributionControl.addAttribution(
+    districtQuiz ? "Bydelsdata: Ø. Skogvoll (Scribble Maps)" :
     'Kartdata: <a href="https://www.kartverket.no/" target="_blank" rel="noopener noreferrer">Kartverket</a> · CC BY 4.0'
   );
 
@@ -657,11 +665,11 @@ async function initMapAndQuiz() {
   });
 
   geoLayer = L.geoJSON(
-    { type: "FeatureCollection", features: trondelagFeatures },
+    { type: "FeatureCollection", features: features },
     {
-      style: (feature) => getLayerStyle(extractKommuneId(feature.properties)),
+      style: (feature) => getLayerStyle(extractAreaId(feature.properties)),
       onEachFeature: (feature, lyr) => {
-        const id = extractKommuneId(feature.properties);
+        const id = extractAreaId(feature.properties);
         if (!id) return;
 
         if (!layersById.has(id)) {
@@ -703,7 +711,7 @@ async function initMapAndQuiz() {
   fitMapToTrondelag();
   map.setMaxBounds(dataBounds.pad(0.28));
   map.setMinZoom(Math.max(map.getZoom() - 0.5, 4));
-  map.setMaxZoom(12);
+  map.setMaxZoom(districtQuiz ? 18 : 12);
 
   if (typeof ResizeObserver !== "undefined") {
     resizeObserver = new ResizeObserver(() => {

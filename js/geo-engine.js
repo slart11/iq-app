@@ -26,13 +26,13 @@ function shuffle(items, rng) {
 /**
  * Creates an initial quiz state for a list of municipalities.
  * @param {Array<{ id: string, name: string, displayName: string, region: string, fact: string }>} municipalities
- * @param {{ rng?: () => number }} [options]
+ * @param {{ rng?: () => number, limit?: number }} [options]
  */
-export function createQuizState(municipalities, { rng = Math.random } = {}) {
+export function createQuizState(municipalities, { rng = Math.random, limit } = {}) {
   const list = Array.isArray(municipalities)
     ? municipalities.map((m) => ({ ...m }))
     : [];
-  const order = shuffle(list, rng);
+  const order = shuffle(list, rng).slice(0, limit);
 
   return {
     order,
