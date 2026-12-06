@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>IQ-app</title>
-  <meta name="description" content="Velg mellom hoderegning med pingvin- og isbjørnutfordringen eller kartquiz om Trøndelags 38 kommuner.">
+  <meta name="description" content="Velg mellom hoderegning med pingvin- og isbjørnutfordringen eller kartquiz om kommuner og bydeler.">
   <link rel="stylesheet" href="./styles/shared.css">
   <style>
     body {
@@ -262,7 +262,7 @@
           </span>
         </a>
 
-        <a class="subject-btn subject-btn-geo" href="./geografi.html">
+        <a class="subject-btn subject-btn-geo" href="./kartvalg.html">
           <span class="btn-top">
             <span class="geo-badge-box" aria-hidden="true">
               <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
@@ -273,11 +273,11 @@
             </span>
             <span class="btn-copy">
               <strong class="btn-title">Geografi</strong>
-              <span class="btn-desc">Finn alle 38 kommuner i Trøndelag på det interaktive kartet.</span>
+              <span class="btn-desc">Test deg på kommuner i Trøndelag eller bydeler i Trondheim.</span>
             </span>
           </span>
           <span class="btn-footer">
-            <span class="stat-pill" id="geo-best-badge">38 kommuner</span>
+            <span class="stat-pill" id="geo-best-badge">2 kartquizer</span>
             <span class="play-tag">Start →</span>
           </span>
         </a>
@@ -328,7 +328,7 @@
     const geoBadge = document.getElementById("geo-best-badge");
     if (geoBadge && geoHistory.length > 0) {
       const best = pickBestEntry(geoHistory);
-      geoBadge.textContent = `Beste: ${best.score}/${best.total} · ${geoHistory.length} spill`;
+      geoBadge.textContent = `Kommuner: ${best.score}/${best.total} · ${geoHistory.length} spill`;
     }
   </script>
 </body>
